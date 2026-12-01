@@ -1,0 +1,20 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "edonating/form",
+	"version": "1.0.0",
+	"title": "edonating form",
+	"category": "embed",
+	"icon": "heart",
+	"description": "Your edonating donation form, on the page or as a button that opens it.",
+	"keywords": [ "donate", "donation", "gift aid", "charity" ],
+	"textdomain": "edonating",
+	"attributes": {
+		"form": { "type": "string", "default": "" },
+		"mode": { "type": "string", "enum": [ "inline", "button" ], "default": "inline" },
+		"label": { "type": "string", "default": "" },
+		"color": { "type": "string", "default": "" }
+	},
+	"supports": { "html": false },
+	"editorScript": "file:./editor.js"
+}
