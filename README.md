@@ -68,6 +68,9 @@ edonating dashboard.
 To try it without a site of your own, [WordPress Playground](https://playground.wordpress.net/) runs WordPress in the
 browser.
 
+Only download the plugin from this repository's releases. Copies from anywhere else aren't ours and may have been
+changed.
+
 Requires WordPress 6.3 or later and PHP 7.4 or later. Versions are tagged here (`v1.0.0`); see the
 [releases](https://github.com/edonating/edonating-wordpress/releases) for what changed.
 
