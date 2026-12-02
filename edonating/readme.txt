@@ -4,7 +4,7 @@ Tags: donations, charity, gift aid, fundraising, donate
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -72,6 +72,9 @@ Card payments inside the form are processed by **Stripe** (https://stripe.com) f
 2. The edonating form block in the editor.
 
 == Changelog ==
+
+= 1.0.1 =
+* The donation popup is named for screen readers, and closing it returns focus to its button.
 
 = 1.0.0 =
 * First release: the edonating form block and the [edonating] shortcode, shown on the page or as a button that opens a popup.

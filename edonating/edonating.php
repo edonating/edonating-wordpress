@@ -3,7 +3,7 @@
  * Plugin Name:       edonating Donation Forms
  * Plugin URI:        https://edonating.com/add-to-your-website
  * Description:       Add your edonating donation form to any page or post, with Gift Aid built in. Gifts are paid into your charity's own account.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            edonating
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EDONATING_VERSION', '1.0.0' );
+define( 'EDONATING_VERSION', '1.0.1' );
 // The service the forms come from. Can be pointed at a test copy from wp-config.php.
 if ( ! defined( 'EDONATING_ORIGIN' ) ) {
 	define( 'EDONATING_ORIGIN', 'https://edonating.com' );
