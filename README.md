@@ -16,22 +16,22 @@ The block and the shortcode take the form's ID or its address (`https://edonatin
 ## How it fits together
 
 The plugin only places the form on your page. The form itself comes from edonating.com, and card details go to
-Stripe; the browser keeps each part separate, so none can read what is typed into another.
+our payment processor; the browser keeps each part separate, so none can read what is typed into another.
 
 ```mermaid
 flowchart LR
   subgraph Page["Your WordPress page"]
     Form["Donation form<br/>(from edonating.com)"]
   end
-  Form -- "card details" --> Stripe["Stripe"]
-  Stripe -- "gift" --> Bank["Your charity's own account"]
+  Form -- "card details" --> Processor["Payment processor"]
+  Processor -- "gift" --> Bank["Your charity's own account"]
 ```
 
 | Where | What happens there |
 | --- | --- |
 | Your WordPress site | The plugin prints a placeholder and its script. It makes no outgoing requests, stores nothing, and adds no settings, tables or cookies. |
 | The visitor's browser | The script shows the form (or a button that opens it), sizes it, and shows a link if it can't load. |
-| edonating.com and Stripe | The donation itself, paid into your charity's own account. |
+| edonating.com and its payment processor | The donation itself, paid into your charity's own account. |
 
 ## Security
 
@@ -47,7 +47,7 @@ side can't change the code running on a charity's page. It writes text with `tex
 messages only from the edonating origin and only from frames it created, caps the height at 2,000px, and accepts
 only a six-digit hex colour. It accepts an origin only if it's `https://` (or localhost for testing).
 
-**Interception.** The form and everything sent from it use HTTPS, and card details go only to Stripe. The charity's own page is outside our control: served over plain HTTP, it
+**Interception.** The form and everything sent from it use HTTPS, and card details go only to our payment processor. The charity's own page is outside our control: served over plain HTTP, it
 could be changed by someone on the same network. Charities should use HTTPS (most hosts give it free).
 
 **edonating unreachable, or the frame blocked.** The page loads as normal. A "Loading the donation form" line shows

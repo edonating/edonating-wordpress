@@ -46,7 +46,7 @@
   }
 
   function mountInline(el, formId) {
-    el.innerHTML = "";
+    el.textContent = "";
     var f = makeFrame(formId);
     el.appendChild(makeStatus(f, formId));
     el.appendChild(f);
@@ -62,14 +62,17 @@
     btn.style.cssText =
       "background:" + color + ";color:#fff;border:0;border-radius:999px;padding:12px 28px;font:600 15px/1 system-ui,sans-serif;cursor:pointer;";
     btn.addEventListener("click", function () { openModal(formId); });
-    el.innerHTML = "";
+    el.textContent = "";
     el.appendChild(btn);
   }
 
   function openModal(formId) {
+    // Focus goes back to the button that opened it when the popup closes.
+    var opener = document.activeElement;
     var overlay = document.createElement("div");
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Donation form");
     overlay.style.cssText =
       "position:fixed;inset:0;z-index:2147483646;background:rgba(15,17,20,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:5vh 12px;";
     var box = document.createElement("div");
@@ -77,11 +80,12 @@
     var close = document.createElement("button");
     close.type = "button";
     close.setAttribute("aria-label", "Close");
-    close.innerHTML = "&times;";
+    close.textContent = "\u00d7";
     close.style.cssText = "position:absolute;top:8px;right:10px;z-index:1;border:0;background:transparent;font-size:26px;line-height:1;cursor:pointer;color:#555;";
     function dismiss() {
       document.removeEventListener("keydown", onKey);
       overlay.remove();
+      if (opener && opener.focus) opener.focus();
     }
     function onKey(e) { if (e.key === "Escape") dismiss(); }
     close.addEventListener("click", dismiss);
