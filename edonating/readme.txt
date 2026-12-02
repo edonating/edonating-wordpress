@@ -1,23 +1,26 @@
-=== edonating Donation Forms ===
+=== edonating: Donation Forms with Gift Aid for UK Charities ===
 Contributors: edonating
-Tags: donations, charity, gift aid, fundraising, donate
+Tags: donation, donations, gift aid, charity, fundraising
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Donation forms for UK charities, with Gift Aid built in. Add your edonating form to any page with a block or a shortcode.
+Free donation forms for UK charities, with Gift Aid built in, monthly giving and no platform fee. Add your form with a block or a shortcode.
 
 == Description ==
 
-edonating gives UK charities and community groups a donation form for their own website. This plugin puts your form on any page or post.
+edonating gives UK charities, churches, sports clubs and community groups a donation form for their own website. This plugin puts your form on any page or post.
 
-* One-off and monthly gifts, by card, Apple Pay and Google Pay
+* One-off and monthly donations, by card, Apple Pay and Google Pay
 * Gift Aid declarations in HMRC's wording, stored with each gift, and claim files ready for HMRC
-* Gifts are paid into a payment account in your charity's own name; edonating never holds them
-* Show the form on the page, or a button that opens it in a popup
+* Donations are paid into a payment account in your charity's own name; edonating never holds them
+* No platform fee on the Free plan: donors can cover the card fee
+* Show the form on the page, or a donate button that opens it in a popup
+* Make it yours: three designs, three fonts, your colours, one or two columns, and the width and alignment you want
+* Leave out parts you don't use, such as Gift Aid or the email updates box
 * Works with any theme, and the form resizes itself to fit
 
 You need a free edonating account to make forms. The plugin itself has no settings and stores nothing in your database.
@@ -34,6 +37,17 @@ You need a free edonating account to make forms. The plugin itself has no settin
 For a button that opens the form in a popup:
 
 `[edonating form="YOUR_FORM_ID" mode="button" label="Give now" color="#1d1707"]`
+
+To change its look on one page (the block has the same options in its settings panel):
+
+`[edonating form="YOUR_FORM_ID" design="outline" font="classic" layout="wide" width="wide" accent="#2f6b4f" hide="giftaid,updates"]`
+
+* design: soft, outline or bold
+* font: modern, classic or plain
+* layout: narrow or wide (two columns where there's room)
+* width: narrow, wide or full; align: left, center or right
+* accent: a colour dark enough for white text
+* hide: any of title, impact, giftaid, fees, updates
 
 == Frequently Asked Questions ==
 
@@ -53,6 +67,10 @@ Yes, if HMRC recognises your charity. Donors make a declaration in HMRC's wordin
 
 No.
 
+= Can we match our website's colours and fonts? =
+
+Yes. Choose the design, font and colours in the block's settings, or set them once for each appeal in your edonating dashboard under Look. The form sits in a secure frame, so it can't take your theme's own fonts, but the Plain font uses the visitor's system font, which blends in with most themes.
+
 = What if JavaScript is off? =
 
 Visitors see a link to your hosted donation page instead.
@@ -61,7 +79,7 @@ Visitors see a link to your hosted donation page instead.
 
 This plugin shows your donation form from **edonating** (https://edonating.com), a donation service run by Fenquist Ltd. It's needed for the plugin to work.
 
-* **What is sent, and when:** when a visitor opens a page with your form, their browser loads the form from edonating.com in a frame, which shares the usual request details (such as IP address and the page address). If they give, the details they type (name, email, amount, and address for Gift Aid) are sent to edonating to make the payment, send a receipt and record Gift Aid. Nothing is sent from your WordPress site's server, and nothing is sent until a page with a form is visited.
+* **What is sent, and when:** when a visitor opens a page with your form, their browser loads the form from edonating.com in a frame, which shares the usual request details (such as IP address and the page address). If they give, the details they type (name, email, amount, and address for Gift Aid) are sent to edonating to make the payment, send a receipt and record Gift Aid. Nothing is sent from your WordPress site's server, and nothing is sent until a page with a form is visited. In the block editor, a preview of your form is loaded from edonating.com in the same way.
 * edonating's [terms](https://edonating.com/terms) and [privacy notice](https://edonating.com/privacy).
 
 Card payments inside the form are processed by **Stripe** (https://stripe.com) for your charity. Card details go straight to Stripe and never reach your site or edonating. Stripe's [terms](https://stripe.com/legal/ssa) and [privacy policy](https://stripe.com/privacy).
@@ -72,6 +90,11 @@ Card payments inside the form are processed by **Stripe** (https://stripe.com) f
 2. The edonating form block in the editor.
 
 == Changelog ==
+
+= 1.1.0 =
+* Choose the form's design, font, layout and colour, its width and alignment, and leave out parts you don't use. The block and the shortcode both take them.
+* A live preview of the form in the block editor.
+* A wider box for the form ID.
 
 = 1.0.1 =
 * The donation popup is named for screen readers, and closing it returns focus to its button.

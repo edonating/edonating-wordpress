@@ -9,9 +9,13 @@ WordPress.org listing. You need a free edonating account to make forms.
 ```
 [edonating form="FORM_ID"]
 [edonating form="FORM_ID" mode="button" label="Give now" color="#1d1707"]
+[edonating form="FORM_ID" design="outline" font="classic" layout="wide" width="wide" hide="giftaid,updates"]
 ```
 
-The block and the shortcode take the form's ID or its address (`https://edonating.com/f/FORM_ID`).
+The block and the shortcode take the form's ID or its address (`https://edonating.com/f/FORM_ID`), and can set the
+form's design (`soft`, `outline`, `bold`), font (`modern`, `classic`, `plain`), layout (`narrow`, `wide`), `accent`
+colour, `width` (`narrow`, `wide`, `full`) and `align` (`left`, `center`, `right`), and leave out parts (`hide`: any of
+`title`, `impact`, `giftaid`, `fees`, `updates`). Unknown values are ignored.
 
 ## How it fits together
 
@@ -37,7 +41,7 @@ flowchart LR
 
 **Code on the WordPress server.** Only `edonating_render()` runs for visitors. The form ID must be a UUID (anything else
 prints nothing for visitors, and a hint for editors). The button text goes through `sanitize_text_field` and is cut to 40
-characters, the colour through `sanitize_hex_color`, and every value printed is escaped (`esc_attr`, `esc_url`,
+characters, the colours through `sanitize_hex_color`, the look options against fixed lists, and every value printed is escaped (`esc_attr`, `esc_url`,
 `esc_html`). The only setting, `EDONATING_ORIGIN`, can only be set in `wp-config.php` and is printed with
 `wp_json_encode`. Every file stops if loaded outside WordPress. Checked with Plugin Check's rules and the WordPress
 coding standards (security sniffs included): no problems.
@@ -71,7 +75,7 @@ browser.
 Only download the plugin from this repository's releases. Copies from anywhere else aren't ours and may have been
 changed.
 
-Requires WordPress 6.3 or later and PHP 7.4 or later. Versions are tagged here (`v1.0.0`); see the
+Requires WordPress 6.3 or later and PHP 7.4 or later. Versions are tagged here (`v1.1.0`); see the
 [releases](https://github.com/edonating/edonating-wordpress/releases) for what changed.
 
 ## Reporting problems

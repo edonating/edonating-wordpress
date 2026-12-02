@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name:       edonating Donation Forms
+ * Plugin Name:       edonating: Donation Forms with Gift Aid for UK Charities
  * Plugin URI:        https://edonating.com/add-to-your-website
- * Description:       Add your edonating donation form to any page or post, with Gift Aid built in. Gifts are paid into your charity's own account.
- * Version:           1.0.1
+ * Description:       Free donation forms for UK charities, with Gift Aid built in. Add your edonating form to any page or post, in the design, font and colour you choose.
+ * Version:           1.1.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            edonating
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EDONATING_VERSION', '1.0.1' );
+define( 'EDONATING_VERSION', '1.1.0' );
 // The service the forms come from. Can be pointed at a test copy from wp-config.php.
 if ( ! defined( 'EDONATING_ORIGIN' ) ) {
 	define( 'EDONATING_ORIGIN', 'https://edonating.com' );
@@ -55,9 +55,34 @@ function edonating_register_assets() {
 add_action( 'init', 'edonating_register_assets' );
 
 /**
+ * The choices a page can make about how a form looks, and the values each accepts. Anything else is ignored, and an
+ * empty value means "as set in the edonating dashboard".
+ *
+ * @return array
+ */
+function edonating_look_options() {
+	return array(
+		'design' => array( 'soft', 'outline', 'bold' ),
+		'font'   => array( 'modern', 'classic', 'plain' ),
+		'layout' => array( 'narrow', 'wide' ),
+		'width'  => array( 'narrow', 'wide', 'full' ),
+		'align'  => array( 'left', 'center', 'right' ),
+	);
+}
+
+/**
+ * Parts of the form a page can leave out.
+ *
+ * @return array
+ */
+function edonating_hideable_parts() {
+	return array( 'title', 'impact', 'giftaid', 'fees', 'updates' );
+}
+
+/**
  * The markup for one form. Used by the shortcode and the block.
  *
- * @param array $args form, mode (inline or button), label, color.
+ * @param array $args form, mode (inline or button), label, color, design, font, layout, accent, hide, width, align.
  * @return string HTML.
  */
 function edonating_render( $args ) {
@@ -84,7 +109,19 @@ function edonating_render( $args ) {
 	$html  = '<div class="edonating-form" data-edonating-form="' . esc_attr( strtolower( $form_id ) ) . '"';
 	$html .= $is_button ? ' data-mode="button" data-label="' . esc_attr( $label ) . '"' : '';
 	$html .= ( $is_button && $color ) ? ' data-color="' . esc_attr( $color ) . '"' : '';
-	$html .= '>';
+	foreach ( edonating_look_options() as $key => $allowed ) {
+		$value = isset( $args[ $key ] ) ? (string) $args[ $key ] : '';
+		if ( in_array( $value, $allowed, true ) ) {
+			$html .= ' data-' . $key . '="' . esc_attr( $value ) . '"';
+		}
+	}
+	$accent = isset( $args['accent'] ) ? sanitize_hex_color( $args['accent'] ) : '';
+	$html  .= $accent ? ' data-accent="' . esc_attr( $accent ) . '"' : '';
+	$hide   = isset( $args['hide'] ) ? $args['hide'] : array();
+	$hide   = is_array( $hide ) ? $hide : explode( ',', (string) $hide );
+	$hide   = array_values( array_intersect( array_map( 'trim', array_map( 'strval', $hide ) ), edonating_hideable_parts() ) );
+	$html  .= $hide ? ' data-hide="' . esc_attr( implode( ',', $hide ) ) . '"' : '';
+	$html  .= '>';
 	// Works without JavaScript too: a plain link to the hosted donation page.
 	$html .= '<noscript><a href="' . esc_url( $hosted ) . '">' . esc_html( $label ) . '</a></noscript>';
 	$html .= '</div>';
@@ -93,6 +130,8 @@ function edonating_render( $args ) {
 
 /**
  * Shortcode: [edonating form="FORM_ID"] or [edonating form="FORM_ID" mode="button" label="Give now" color="#1d1707"].
+ * Looks: design="soft|outline|bold" font="modern|classic|plain" layout="narrow|wide" accent="#2f6b4f"
+ * hide="title,impact,giftaid,fees,updates" width="narrow|wide|full" align="left|center|right".
  *
  * @param array|string $atts Shortcode attributes.
  * @return string HTML.
@@ -100,10 +139,17 @@ function edonating_render( $args ) {
 function edonating_shortcode( $atts ) {
 	$atts = shortcode_atts(
 		array(
-			'form'  => '',
-			'mode'  => 'inline',
-			'label' => '',
-			'color' => '',
+			'form'   => '',
+			'mode'   => 'inline',
+			'label'  => '',
+			'color'  => '',
+			'design' => '',
+			'font'   => '',
+			'layout' => '',
+			'accent' => '',
+			'hide'   => '',
+			'width'  => '',
+			'align'  => '',
 		),
 		$atts,
 		'edonating'
@@ -120,6 +166,8 @@ function edonating_register_block() {
 		__DIR__ . '/block',
 		array( 'render_callback' => 'edonating_render' )
 	);
+	// The editor shows a live preview of the form, from the same service as the page.
+	wp_add_inline_script( generate_block_asset_handle( 'edonating/form', 'editorScript' ), 'window.edonatingOrigin = ' . wp_json_encode( EDONATING_ORIGIN ) . ';', 'before' );
 }
 add_action( 'init', 'edonating_register_block' );
 
