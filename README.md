@@ -64,19 +64,21 @@ edonating dashboard.
 
 ## Installing
 
-1. Download `edonating.zip` from the [latest release](https://github.com/edonating/edonating-wordpress/releases/latest),
-   or zip the `edonating` folder yourself so the zip contains `edonating/edonating.php`.
-2. In WordPress: Plugins, Add New Plugin, Upload Plugin, choose the zip, Activate.
+1. In WordPress: Plugins, Add New Plugin, search for **edonating**, Install Now, Activate. It's listed at
+   [wordpress.org/plugins/edonating](https://wordpress.org/plugins/edonating/).
+2. Or download `edonating.zip` from the [latest release](https://github.com/edonating/edonating-wordpress/releases/latest)
+   and use Upload Plugin instead.
 3. Edit a page, add the **edonating form** block, paste the form ID or its address, and publish.
 
 To try it without a site of your own, [WordPress Playground](https://playground.wordpress.net/) runs WordPress in the
 browser.
 
-Only download the plugin from this repository's releases. Copies from anywhere else aren't ours and may have been
+Only install the plugin from WordPress.org or this repository's releases. Copies from anywhere else aren't ours and may have been
 changed.
 
 Requires WordPress 6.3 or later and PHP 7.4 or later. Versions are tagged here (`v1.1.0`); see the
-[releases](https://github.com/edonating/edonating-wordpress/releases) for what changed.
+[releases](https://github.com/edonating/edonating-wordpress/releases) for what changed. Pushing a version tag publishes
+that version to WordPress.org (`.github/workflows/release.yml`).
 
 ## Reporting problems
 

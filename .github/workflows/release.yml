@@ -1,0 +1,45 @@
+# Publishes a version to the WordPress.org plugin directory (SVN): the plugin from edonating/ to trunk and
+# tags/<version>, and the listing images from assets/. Runs only when a version tag (v1.2.0) is pushed, or by hand.
+name: Publish to WordPress.org
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version tag to publish, such as v1.1.0"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Version from the tag
+        id: version
+        run: |
+          tag="${{ inputs.tag || github.ref_name }}"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Check the version matches the plugin
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          grep -q "Stable tag: $v$" edonating/readme.txt || { echo "readme.txt Stable tag isn't $v"; exit 1; }
+          grep -Eq "Version: +$v$" edonating/edonating.php || { echo "edonating.php Version isn't $v"; exit 1; }
+
+      - uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: edonating
+          BUILD_DIR: edonating
+          ASSETS_DIR: assets
+          VERSION: ${{ steps.version.outputs.version }}
