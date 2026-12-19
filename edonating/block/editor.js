@@ -30,16 +30,30 @@
 	}
 	var SAME = { label: __( 'As set in edonating', 'edonating' ), value: '' };
 	var PARTS = [
-		[ 'title', __( 'Charity name, title and description', 'edonating' ) ],
+		[ 'name', __( 'Charity name', 'edonating' ) ],
+		[ 'heading', __( 'Title', 'edonating' ) ],
+		[ 'description', __( 'Description', 'edonating' ) ],
 		[ 'impact', __( 'What the gift pays for', 'edonating' ) ],
 		[ 'giftaid', __( 'Gift Aid', 'edonating' ) ],
 		[ 'fees', __( 'Cover the card fee', 'edonating' ) ],
 		[ 'updates', __( 'Keep me updated by email', 'edonating' ) ],
 	];
 
+	var TOP = [ 'name', 'heading', 'description' ];
+	// Ready-made versions: they set the steps and the top three parts, and keep the design, font and colour.
+	var VERSIONS = [
+		[ 'full', __( 'Full', 'edonating' ), [], 'auto' ],
+		[ 'compact', __( 'Compact', 'edonating' ), TOP, 'one' ],
+		[ 'quick', __( 'Quick give', 'edonating' ), TOP, 'two' ],
+	];
+	// "title" is the older single choice for all three top parts.
+	function partsOf( hide ) {
+		return hide.indexOf( 'title' ) === -1 ? hide : hide.filter( function ( h ) { return h !== 'title'; } ).concat( TOP );
+	}
+
 	function previewUrl( a ) {
 		var q = '?embed=0';
-		[ 'design', 'font', 'layout' ].forEach( function ( k ) {
+		[ 'design', 'font', 'layout', 'steps' ].forEach( function ( k ) {
 			if ( a[ k ] ) {
 				q += '&' + k + '=' + a[ k ];
 			}
@@ -58,7 +72,7 @@
 			var a = props.attributes;
 			var set = props.setAttributes;
 			var valid = UUID.test( ( a.form || '' ).trim() );
-			var hide = a.hide || [];
+			var hide = partsOf( a.hide || [] );
 			var wide = a.width === 'wide' || a.width === 'full' || ( ! a.width && a.layout === 'wide' );
 			var colour = function ( key ) {
 				return function ( v ) {
@@ -78,7 +92,7 @@
 						{ title: __( 'Form', 'edonating' ) },
 						el( c.TextControl, {
 							label: __( 'Form ID', 'edonating' ),
-							help: __( 'Paste the form ID or its address (edonating.com/f/…) from Forms in your edonating dashboard.', 'edonating' ),
+							help: __( 'Paste the form ID or its address (edonating.com/f/…) from Appeals in your edonating dashboard.', 'edonating' ),
 							value: a.form,
 							onChange: function ( v ) { set( { form: pickId( v ) } ); },
 						} ),
@@ -97,6 +111,26 @@
 							placeholder: __( 'Donate', 'edonating' ),
 							onChange: function ( v ) { set( { label: v } ); },
 						} )
+					),
+					el(
+						c.PanelBody,
+						{ title: __( 'Ready-made versions', 'edonating' ) },
+						el(
+							'div',
+							{ style: { display: 'flex', flexWrap: 'wrap', gap: '8px' } },
+							VERSIONS.map( function ( v ) {
+								var on = ( a.steps || 'auto' ) === v[ 3 ] && TOP.every( function ( t ) { return ( hide.indexOf( t ) !== -1 ) === ( v[ 2 ].indexOf( t ) !== -1 ); } );
+								return el( c.Button, {
+									key: v[ 0 ],
+									variant: on ? 'primary' : 'secondary',
+									'aria-pressed': on,
+									onClick: function () {
+										set( { steps: v[ 3 ] === 'auto' ? '' : v[ 3 ], hide: hide.filter( function ( h ) { return TOP.indexOf( h ) === -1; } ).concat( v[ 2 ] ) } );
+									},
+								}, v[ 1 ] );
+							} )
+						),
+						el( 'p', { style: { marginTop: '12px', color: '#757575' } }, __( 'Full shows everything. Compact goes straight to the amount. Quick give asks for the amount first, then the details. Your design, font and colour stay as they are.', 'edonating' ) )
 					),
 					el(
 						c.PanelBody,
@@ -130,6 +164,15 @@
 							],
 							help: __( 'Two columns need the Wide or Full width below. Phones always get one column.', 'edonating' ),
 							onChange: function ( v ) { set( { layout: v } ); },
+						} ),
+						el( c.SelectControl, {
+							label: __( 'Steps', 'edonating' ),
+							value: a.steps,
+							options: [ SAME,
+								{ label: __( 'One step: amount and details together', 'edonating' ), value: 'one' },
+								{ label: __( 'Two steps: the amount first, then the details', 'edonating' ), value: 'two' },
+							],
+							onChange: function ( v ) { set( { steps: v } ); },
 						} ),
 						el( c.SelectControl, {
 							label: __( 'Width', 'edonating' ),

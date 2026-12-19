@@ -3,7 +3,7 @@
  * Plugin Name:       edonating: Donation Forms with Gift Aid for UK Charities
  * Plugin URI:        https://edonating.com/add-to-your-website
  * Description:       Free donation forms for UK charities, with Gift Aid built in. Add your edonating form to any page or post, in the design, font and colour you choose.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            edonating
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EDONATING_VERSION', '1.1.0' );
+define( 'EDONATING_VERSION', '1.2.0' );
 // The service the forms come from. Can be pointed at a test copy from wp-config.php.
 if ( ! defined( 'EDONATING_ORIGIN' ) ) {
 	define( 'EDONATING_ORIGIN', 'https://edonating.com' );
@@ -55,6 +55,26 @@ function edonating_register_assets() {
 add_action( 'init', 'edonating_register_assets' );
 
 /**
+ * Asks the browser to start connecting to edonating while the page is still loading, so the form arrives sooner. Only
+ * on pages that show a form: posts and pages whose content has the block or the shortcode.
+ *
+ * @param array  $urls          Resource hints for this relation type.
+ * @param string $relation_type The relation type the hints are for.
+ * @return array
+ */
+function edonating_resource_hints( $urls, $relation_type ) {
+	if ( 'preconnect' !== $relation_type || ! is_singular() ) {
+		return $urls;
+	}
+	$post = get_post();
+	if ( $post && ( has_block( 'edonating/form', $post ) || has_shortcode( $post->post_content, 'edonating' ) ) ) {
+		$urls[] = array( 'href' => EDONATING_ORIGIN );
+	}
+	return $urls;
+}
+add_filter( 'wp_resource_hints', 'edonating_resource_hints', 10, 2 );
+
+/**
  * The choices a page can make about how a form looks, and the values each accepts. Anything else is ignored, and an
  * empty value means "as set in the edonating dashboard".
  *
@@ -65,24 +85,26 @@ function edonating_look_options() {
 		'design' => array( 'soft', 'outline', 'bold' ),
 		'font'   => array( 'modern', 'classic', 'plain' ),
 		'layout' => array( 'narrow', 'wide' ),
+		'steps'  => array( 'auto', 'one', 'two' ),
 		'width'  => array( 'narrow', 'wide', 'full' ),
 		'align'  => array( 'left', 'center', 'right' ),
 	);
 }
 
 /**
- * Parts of the form a page can leave out.
+ * Parts of the form a page can leave out. "title" is the older single choice for the charity name, title and
+ * description together, kept so pages made with it still work.
  *
  * @return array
  */
 function edonating_hideable_parts() {
-	return array( 'title', 'impact', 'giftaid', 'fees', 'updates' );
+	return array( 'name', 'heading', 'description', 'title', 'impact', 'giftaid', 'fees', 'updates' );
 }
 
 /**
  * The markup for one form. Used by the shortcode and the block.
  *
- * @param array $args form, mode (inline or button), label, color, design, font, layout, accent, hide, width, align.
+ * @param array $args form, mode (inline or button), label, color, design, font, layout, steps, accent, hide, width, align.
  * @return string HTML.
  */
 function edonating_render( $args ) {
@@ -93,7 +115,7 @@ function edonating_render( $args ) {
 	}
 	if ( ! edonating_is_form_id( $form_id ) ) {
 		return current_user_can( 'edit_posts' )
-			? '<p><em>' . esc_html__( 'edonating: add your form ID or its address. You can copy it from Forms in your edonating dashboard.', 'edonating' ) . '</em></p>'
+			? '<p><em>' . esc_html__( 'edonating: add your form ID or its address. You can copy it from Appeals in your edonating dashboard.', 'edonating' ) . '</em></p>'
 			: '';
 	}
 
@@ -130,8 +152,9 @@ function edonating_render( $args ) {
 
 /**
  * Shortcode: [edonating form="FORM_ID"] or [edonating form="FORM_ID" mode="button" label="Give now" color="#1d1707"].
- * Looks: design="soft|outline|bold" font="modern|classic|plain" layout="narrow|wide" accent="#2f6b4f"
- * hide="title,impact,giftaid,fees,updates" width="narrow|wide|full" align="left|center|right".
+ * Looks: design="soft|outline|bold" font="modern|classic|plain" layout="narrow|wide" steps="auto|one|two"
+ * accent="#2f6b4f" hide="name,heading,description,impact,giftaid,fees,updates" width="narrow|wide|full"
+ * align="left|center|right".
  *
  * @param array|string $atts Shortcode attributes.
  * @return string HTML.
@@ -146,6 +169,7 @@ function edonating_shortcode( $atts ) {
 			'design' => '',
 			'font'   => '',
 			'layout' => '',
+			'steps'  => '',
 			'accent' => '',
 			'hide'   => '',
 			'width'  => '',

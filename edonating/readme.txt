@@ -4,7 +4,7 @@ Tags: donation, donations, gift aid, charity, fundraising
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,9 +45,10 @@ To change its look on one page (the block has the same options in its settings p
 * design: soft, outline or bold
 * font: modern, classic or plain
 * layout: narrow or wide (two columns where there's room)
+* steps: one (amount and details together) or two (the amount first, then the details)
 * width: narrow, wide or full; align: left, center or right
 * accent: a colour dark enough for white text
-* hide: any of title, impact, giftaid, fees, updates
+* hide: any of name, heading, description, impact, giftaid, fees, updates (title still hides the name, heading and description together)
 
 == Frequently Asked Questions ==
 
@@ -79,7 +80,7 @@ Visitors see a link to your hosted donation page instead.
 
 This plugin shows your donation form from **edonating** (https://edonating.com), a donation service run by Fenquist Ltd. It's needed for the plugin to work.
 
-* **What is sent, and when:** when a visitor opens a page with your form, their browser loads the form from edonating.com in a frame, which shares the usual request details (such as IP address and the page address). If they give, the details they type (name, email, amount, and address for Gift Aid) are sent to edonating to make the payment, send a receipt and record Gift Aid. Nothing is sent from your WordPress site's server, and nothing is sent until a page with a form is visited. In the block editor, a preview of your form is loaded from edonating.com in the same way.
+* **What is sent, and when:** when a visitor opens a page with your form, their browser loads the form from edonating.com in a frame, which shares the usual request details (such as IP address and the page address). If they give, the details they type (name, email, amount, and address for Gift Aid) are sent to edonating to make the payment, send a receipt and record Gift Aid. Nothing is sent from your WordPress site's server, and nothing is sent until a page with a form is visited. In the block editor, a preview of your form is loaded from edonating.com in the same way. If a form doesn't load on a page, or takes more than 3 seconds to appear, the visitor's browser tells edonating the page address, how long it took and the kind of browser (such as "Safari on iOS"), so edonating can help you fix it; nothing about the visitor is sent with it. The first time a form shows, the browser also tells edonating the page address, so the form appears in your dashboard under "On your website".
 * edonating's [terms](https://edonating.com/terms) and [privacy notice](https://edonating.com/privacy).
 
 Card payments inside the form are processed by **Stripe** (https://stripe.com) for your charity. Card details go straight to Stripe and never reach your site or edonating. Stripe's [terms](https://stripe.com/legal/ssa) and [privacy policy](https://stripe.com/privacy).
@@ -90,6 +91,13 @@ Card payments inside the form are processed by **Stripe** (https://stripe.com) f
 2. The edonating form block in the editor.
 
 == Changelog ==
+
+= 1.2.0 =
+* Ready-made versions in the block: Full, Compact (straight to the amount) and Quick give (the amount first, then the details).
+* Leave out the charity name, the title and the description separately, and choose one or two steps. The shortcode takes them too: steps="two" hide="name,description".
+* Forms appear much sooner: a placeholder the size of the form shows straight away, the form starts loading at once, and the browser connects to edonating early on pages with a form.
+* The form's height always fits, on phones too, with no scroll bar or gap, as donors change the amount, Gift Aid or monthly.
+* If a form doesn't load or is slow on a page, edonating is told the page (see External services), so it can help.
 
 = 1.1.0 =
 * Choose the form's design, font, layout and colour, its width and alignment, and leave out parts you don't use. The block and the shortcode both take them.
